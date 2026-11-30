@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -16,6 +17,10 @@ jobs:
 
     runs-on: ${{ matrix.os }}
 
+    defaults:
+      run:
+        working-directory: java
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,6 +31,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: java/pom.xml
 
       - name: Show CI build number
         run: echo "CI build ${{ github.run_number }}"
@@ -65,5 +71,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.os }}-build-${{ github.run_number }}
-          path: target/lab01-5.0.0.jar
+          path: java/target/lab01-5.0.0.jar
           if-no-files-found: error
