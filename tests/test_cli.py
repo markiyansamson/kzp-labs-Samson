@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from kzp_lab06.cli import main
+from kzp_lab07.cli import main
 
 
 VALID_CSV = (

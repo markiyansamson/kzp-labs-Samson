@@ -1,5 +1,4 @@
-
-name: Python LAB 06
+name: Python LAB 07
 
 on:
   push:
@@ -21,7 +20,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -42,14 +40,45 @@ jobs:
         run: ruff format --check .
 
       - name: Run CLI
-        run: python -m kzp_lab06.cli data/input.csv reports/ci-summary.txt
+        run: python -m kzp_lab07.cli data/input.csv reports/ci-summary.txt
 
       - name: Build wheel
         run: python -m build
 
+      - name: Verify installed wheel and CLI
+        shell: python
+        run: |
+          import hashlib
+          import pathlib
+          import subprocess
+          import sys
+          import tempfile
+          import venv
+
+          root = pathlib.Path.cwd()
+          wheel, = (root / "dist").glob("*.whl")
+          with tempfile.TemporaryDirectory() as temp:
+              work = pathlib.Path(temp)
+              env = work / "venv"
+              venv.EnvBuilder(with_pip=True).create(env)
+              python = env / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+              subprocess.run([str(python), "-m", "pip", "install", "--no-deps", str(wheel)], check=True)
+              cli = python.parent / ("kzp-lab07.exe" if sys.platform == "win32" else "kzp-lab07")
+              source = work / "input.csv"
+              source.write_bytes((root / "data/input.csv").read_bytes())
+              original = source.read_bytes()
+              report = work / "summary.txt"
+              subprocess.run([str(cli), str(source), str(report)], check=True, cwd=work)
+              if report.read_bytes() != (root / "reports/summary.txt").read_bytes():
+                  raise SystemExit("Report differs from LAB 06 baseline")
+              bad = subprocess.run([str(cli), str(source), str(source)], cwd=work)
+              if bad.returncode != 2 or source.read_bytes() != original:
+                  raise SystemExit("Input overwrite protection failed")
+              print("Wheel CLI verified, SHA256:", hashlib.sha256(report.read_bytes()).hexdigest())
+
       - name: Upload wheel
         uses: actions/upload-artifact@v4
         with:
-          name: kzp-lab06-vetclinic-${{ matrix.os }}
+          name: kzp-lab07-vetclinic-${{ matrix.os }}
           path: dist/*.whl
           if-no-files-found: error

@@ -32,7 +32,9 @@ def _ensure_distinct_paths(input_path: Path, output_path: Path) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     """Створює parser аргументів командного рядка."""
-    parser = argparse.ArgumentParser(description="LAB 06 — обробка CSV ветклініки засобами Python.")
+    parser = argparse.ArgumentParser(
+        description="LAB 07 — об’єктно-орієнтована обробка CSV ветклініки."
+    )
     parser.add_argument(
         "input_csv",
         type=Path,

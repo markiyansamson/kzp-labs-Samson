@@ -1,4 +1,337 @@
-﻿# Лабораторна робота №6
+﻿# Кросплатформні засоби програмування — Python
+
+**Автор:** Самсон Маркіян, КІ-303.
+
+**Варіант №21 — Ветклініка.**
+
+## Лабораторні роботи
+
+| Лабораторна робота | Тема | Версія |
+|---|---|---|
+| LAB 06 | Обробка даних засобами Python | 6.0.0 |
+| LAB 07 | Об'єктно-орієнтована обробка даних у Python | 7.0.0 |
+
+## Організація репозиторію
+
+Java та Python є незалежними проєктами.
+
+- [Java — LAB 01–05](https://github.com/markiyansamson/kzp-labs-Samson/tree/java)
+- [Python — snapshot LAB 06](https://github.com/markiyansamson/kzp-labs-Samson/tree/lab06-python)
+- [Основна гілка Python](https://github.com/markiyansamson/kzp-labs-Samson/tree/main)
+- [Звіт до лабораторних робіт](REPORT.md)
+
+Попередні версії, Git-теги та історію репозиторію збережено.
+LAB 07 продовжує виправлену реалізацію LAB 06 без змішування
+Java та Python в одній актуальній гілці.
+
+---
+
+# Лабораторна робота №7
+
+## Об'єктно-орієнтована обробка даних у Python
+
+### Варіант №21 — Ветклініка
+
+Версія пакета: `7.0.0`.
+
+## Мета роботи
+
+Перетворити словникову модель LAB 06 на об'єктно-орієнтовану,
+використовуючи класи, інкапсуляцію, властивості, успадкування,
+поліморфізм, спеціальні методи, Protocol та dataclass.
+
+Зберегти формат CSV, результати аналізу та зовнішній
+формат текстового звіту попередньої лабораторної роботи.
+
+## Умова варіанта
+
+| Параметр | Значення |
+|---|---|
+| Предметна область | Ветклініка |
+| Базовий клас | VetVisit |
+| Підтип №1 | RoutineVisit |
+| Підтип №2 | UrgentVisit |
+| Спільна операція | final_cost() |
+| Особливість | Ургентна надбавка |
+| Агрегування | Кількість візитів за видами тварин |
+
+## Структура проєкту
+
+```text
+kzp-labs-samson/
+├── .github/
+│   └── workflows/
+│       └── python-ci.yml
+├── data/
+│   └── input.csv
+├── reports/
+│   └── summary.txt
+├── src/
+│   └── kzp_lab07/
+│       ├── __init__.py
+│       ├── models.py
+│       ├── loader.py
+│       ├── analysis.py
+│       ├── reporting.py
+│       ├── errors.py
+│       └── cli.py
+├── tests/
+│   ├── test_models.py
+│   ├── test_loader.py
+│   ├── test_analysis.py
+│   ├── test_reporting.py
+│   ├── test_cli.py
+│   └── test_regression.py
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
+├── pyproject.toml
+├── README.md
+└── REPORT.md
+```
+
+## Об'єктна модель
+
+`VetVisit` — абстрактний базовий клас, який містить
+шість полів предметної області.
+
+Реалізовано:
+
+- конструктор `__init__`;
+- інкапсуляцію стану;
+- властивості `@property`;
+- setter із валідацією вартості;
+- спеціальні методи `__str__`, `__repr__`, `__eq__`;
+- впорядкування через `visit_order_key()`;
+- абстрактний метод `final_cost()`.
+
+Вартість повинна бути скінченним невід'ємним числом.
+Некоректне присвоєння не змінює попереднього стану об'єкта.
+
+## Успадкування та поліморфізм
+
+| Підтип | Формула final_cost() |
+|---|---|
+| RoutineVisit | cost |
+| UrgentVisit | cost × 1.20 |
+
+Оскільки CSV LAB 06 не містить окремого поля терміновості,
+для навчальної моделі прийнято правило: перше слово діагнозу
+«травма», без урахування регістру, визначає ургентний візит.
+
+Інші записи перетворюються на RoutineVisit.
+
+Розмір надбавки 20% обрано як правило навчальної моделі,
+оскільки методичка не встановлює конкретного відсотка.
+
+Протокол `VisitLike` забезпечує спільний контракт для аналізу.
+Модуль analysis не залежить від конкретних підтипів.
+
+## Незмінні об'єкти
+
+Через `@dataclass(frozen=True)` реалізовано:
+
+- `ReportSummary` — підсумок аналізу;
+- `VisitSnapshot` — незмінне подання найдорожчого візиту.
+
+Для вкладених колекцій використано tuple та frozenset.
+
+## Сумісність із LAB 06
+
+Формат CSV залишено без змін:
+
+```csv
+animal,species,owner,date,diagnosis,cost
+```
+
+Основні результати:
+
+| Показник | Значення |
+|---|---:|
+| Кількість записів | 6 |
+| Поріг вартості | 500.00 |
+| Записів дорожче порогу | 3 |
+| Кількість котів | 3 |
+| Кількість собак | 2 |
+| Кількість коней | 1 |
+| Середня вартість | 683.33 |
+| Найдорожчий візит | Рекс — 1200.00 |
+| Сума вихідної вартості | 4100.00 |
+| Поліморфна сума вартості | 4340.00 |
+
+Поліморфна сума `total_final_cost` зберігається у ReportSummary.
+
+Історичний текстовий звіт використовує вихідну вартість cost,
+щоб забезпечити побайтову сумісність із LAB 06.
+
+Ідентичність звітів підтверджено порівнянням SHA256-хешів.
+
+## Встановлення
+
+Команди виконуються з кореня репозиторію.
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```
+
+Linux та macOS:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+```
+
+Мінімальна версія Python — 3.11.
+
+## Запуск CLI
+
+Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m kzp_lab07.cli data/input.csv reports/summary.txt
+```
+
+Через встановлену консольну команду:
+
+```powershell
+.\.venv\Scripts\kzp-lab07.exe data/input.csv reports/summary.txt
+```
+
+Linux та macOS:
+
+```bash
+.venv/bin/python -m kzp_lab07.cli data/input.csv reports/summary.txt
+```
+
+Коди завершення:
+
+- 0 — успішне виконання;
+- 2 — помилка даних або аргументів;
+- 3 — файлова помилка на межі CLI.
+
+## Захист вхідного CSV
+
+Збережено виправлення зауваження викладача до LAB 06.
+
+Перед обробкою даних CLI перевіряє вхідний та вихідний шляхи
+через Path.resolve() та Path.samefile().
+
+Заборонено перезапис CSV через однакові шляхи,
+еквівалентні шляхи, жорсткі та символічні посилання.
+
+При збігу шляхів програма завершується з кодом 2.
+Незмінність CSV підтверджено через SHA256,
+зокрема після встановлення wheel.
+
+## Тестування
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -rs
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\ruff.exe format --check .
+```
+
+Локальні результати:
+
+- 58 тестових сценаріїв;
+- 57 passed;
+- 1 skipped;
+- 0 failed;
+- Ruff lint — All checks passed;
+- Ruff format — успішно.
+
+Один тест пропущено через обмеження локального середовища
+Windows щодо створення символічних посилань.
+
+## Пакетування
+
+```powershell
+.\.venv\Scripts\python.exe -m build
+```
+
+Створені пакети:
+
+```text
+kzp_lab07_vetclinic-7.0.0.tar.gz
+kzp_lab07_vetclinic-7.0.0-py3-none-any.whl
+```
+
+Wheel успішно встановлено в чисте віртуальне середовище
+без dev-залежностей.
+
+Перевірено запуск через Python-модуль та консольну команду.
+Обидва результати побайтово ідентичні звіту LAB 06.
+
+## GitHub Actions
+
+Workflow: `.github/workflows/python-ci.yml`.
+
+Матриця операційних систем:
+
+- Ubuntu;
+- Windows;
+- macOS.
+
+CI передбачає тестування, Ruff, запуск CLI, збірку wheel,
+встановлення пакета, перевірку еквівалентності звітів
+та захисту CSV.
+
+Назви обов'язкових перевірок Python checks збережено
+для сумісності з правилами захисту main.
+
+## GitHub Issues та посилання
+
+- [Issue #63 — об'єктна модель](https://github.com/markiyansamson/kzp-labs-Samson/issues/63)
+- [Issue #64 — тестування та документація](https://github.com/markiyansamson/kzp-labs-Samson/issues/64)
+- [GitHub Actions](https://github.com/markiyansamson/kzp-labs-Samson/actions)
+- [Git-теги](https://github.com/markiyansamson/kzp-labs-Samson/tags)
+- [Releases](https://github.com/markiyansamson/kzp-labs-Samson/releases)
+
+Для LAB 07 передбачено один Pull Request, який об'єднує
+код, тести, інфраструктуру та документацію.
+
+Запланований фінальний Git-тег — v7.0.0.
+
+Віртуальні середовища, кеші, тимчасові файли та результати
+локальної збірки не додаються до репозиторію.
+
+### Результати GitHub Actions LAB 07
+
+- Ubuntu — Success.
+- Windows — Success.
+- macOS — Success.
+- pytest на Ubuntu — 58 passed, 0 failed.
+- Ruff lint та format — успішно.
+- Збірка та встановлення wheel — успішно.
+- Еквівалентність звітів LAB 06 та LAB 07 — підтверджено.
+- Захист вхідного CSV — підтверджено.
+- Опубліковано 3 артефакти.
+
+### Посилання LAB 07
+
+- [Pull Request #65](https://github.com/markiyansamson/kzp-labs-Samson/pull/65)
+- [Успішний GitHub Actions CI #16](https://github.com/markiyansamson/kzp-labs-Samson/actions/runs/47411463914)
+- [Wheel artifact версії 7.0.0](https://github.com/markiyansamson/kzp-labs-Samson/actions/runs/47411463914/artifacts/15880604038)
+
+Результати отримано для коміту `81b2ba4`
+у гілці `lab07-python`.
+
+
+---
+
+> **Архівна документація LAB 06.**
+>
+> Нижче збережено опис попереднього етапу роботи, його
+> результати, історичні команди, посилання та виправлення.
+> Команди з пакетом kzp_lab06 стосуються гілки lab06-python.
+> Актуальні команди LAB 07 наведено вище.
+
+---
+
+# Лабораторна робота №6
 
 ## Обробка даних засобами Python
 
