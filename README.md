@@ -298,6 +298,28 @@ CI передбачає тестування, Ruff, запуск CLI, збірк
 Віртуальні середовища, кеші, тимчасові файли та результати
 локальної збірки не додаються до репозиторію.
 
+### Результати GitHub Actions LAB 07
+
+- Ubuntu — Success.
+- Windows — Success.
+- macOS — Success.
+- pytest на Ubuntu — 58 passed, 0 failed.
+- Ruff lint та format — успішно.
+- Збірка та встановлення wheel — успішно.
+- Еквівалентність звітів LAB 06 та LAB 07 — підтверджено.
+- Захист вхідного CSV — підтверджено.
+- Опубліковано 3 артефакти.
+
+### Посилання LAB 07
+
+- [Pull Request #65](https://github.com/markiyansamson/kzp-labs-Samson/pull/65)
+- [Успішний GitHub Actions CI #16](https://github.com/markiyansamson/kzp-labs-Samson/actions/runs/47411463914)
+- [Wheel artifact версії 7.0.0](https://github.com/markiyansamson/kzp-labs-Samson/actions/runs/47411463914/artifacts/15880604038)
+
+Результати отримано для коміту `81b2ba4`
+у гілці `lab07-python`.
+
+
 ---
 
 > **Архівна документація LAB 06.**

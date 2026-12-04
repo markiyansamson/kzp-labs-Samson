@@ -584,8 +584,42 @@ Workflow:
 Назви обов'язкових jobs Python checks збережено,
 щоб не порушити правила захисту main.
 
-Локальні перевірки підтверджено.
-Віддалені результати CI фіксуються після запуску workflow.
+### Фактичні результати GitHub Actions
+
+Кросплатформний CI №16 успішно завершено
+на всіх трьох операційних системах.
+
+| Перевірка | Результат |
+|---|---|
+| Ubuntu | Success |
+| Windows | Success |
+| macOS | Success |
+| pytest на Ubuntu | 58 passed in 0.12s |
+| Ruff lint | Passed |
+| Ruff format | Passed |
+| Wheel build | Passed |
+| Clean wheel installation | Passed |
+| CLI regression | Passed |
+| CSV overwrite protection | Passed |
+| Wheel artifacts | 3 |
+
+У CI на Ubuntu успішно виконано всі 58 тестів,
+включно з перевіркою символічного посилання,
+яка пропускалася в локальному середовищі Windows.
+
+Етап Verify installed wheel and CLI підтвердив
+працездатність встановленого пакета версії 7.0.0,
+захист вхідного CSV та ідентичність SHA256 звіту.
+
+- [Pull Request #65](https://github.com/markiyansamson/kzp-labs-Samson/pull/65)
+- [GitHub Actions CI #16](https://github.com/markiyansamson/kzp-labs-Samson/actions/runs/47411463914)
+- [Wheel artifact](https://github.com/markiyansamson/kzp-labs-Samson/actions/runs/47411463914/artifacts/15880604038)
+
+Перевірений коміт: `81b2ba4`.
+
+Попередження щодо застарілої версії Node.js
+не спричинили помилок виконання CI.
+
 
 ## 13. GitHub Issues та Pull Request
 
