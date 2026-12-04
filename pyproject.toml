@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kzp-lab06-vetclinic"
-version = "6.0.0"
-description = "LAB 06 Python CSV data processing for veterinary clinic"
+name = "kzp-lab07-vetclinic"
+version = "7.0.0"
+description = "LAB 07 object-oriented Python CSV data processing for veterinary clinic"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
@@ -16,7 +16,7 @@ dev = [
 ]
 
 [project.scripts]
-kzp-lab06 = "kzp_lab06.cli:main"
+kzp-lab07 = "kzp_lab07.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -31,7 +31,7 @@ exclude = [
     "build",
     "dist",
     ".venv",
-    ".venv-wheel",
+    ".venv-*",
 ]
 
 [tool.ruff.lint]

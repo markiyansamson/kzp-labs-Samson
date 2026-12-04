@@ -1,32 +1,25 @@
 from pathlib import Path
 
-from kzp_lab06.reporting import format_report, write_report
+from kzp_lab07.models import ReportSummary, VisitSnapshot
+from kzp_lab07.reporting import format_report, write_report
 
 
-def sample_summary() -> dict[str, object]:
-    """Повертає приклад підсумку для тестування звіту."""
-    return {
-        "total_count": 6,
-        "selected_count": 3,
-        "threshold": 500.0,
-        "species_counts": {
-            "кінь": 1,
-            "кіт": 3,
-            "собака": 2,
-        },
-        "owners": {
-            "Іван Петренко",
-            "Олена Коваль",
-            "Андрій Мельник",
-            "Ірина Савчук",
-            "Марія Бойко",
-        },
-        "Середня вартість": 683.3333333333334,
-        "Найдорожчий візит": {
-            "animal": "Рекс",
-            "cost": 1200.0,
-        },
-    }
+def sample_summary() -> ReportSummary:
+    """Повертає незмінний підсумок для тестування звіту."""
+    return ReportSummary(
+        total_count=6,
+        selected_count=3,
+        threshold=500.0,
+        species_counts=(("кінь", 1), ("кіт", 3), ("собака", 2)),
+        owners=frozenset(
+            {"Іван Петренко", "Олена Коваль", "Андрій Мельник", "Ірина Савчук", "Марія Бойко"}
+        ),
+        metrics=(
+            ("Середня вартість", 683.3333333333334),
+            ("Найдорожчий візит", VisitSnapshot("Рекс", 1200.0)),
+        ),
+        total_final_cost=4340.0,
+    )
 
 
 def test_format_report_is_deterministic() -> None:
@@ -58,15 +51,15 @@ def test_format_report_is_deterministic() -> None:
 
 def test_format_report_for_empty_data() -> None:
     """Перевіряє звіт для порожнього набору."""
-    summary = {
-        "total_count": 0,
-        "selected_count": 0,
-        "threshold": 500.0,
-        "species_counts": {},
-        "owners": set(),
-        "Середня вартість": 0.0,
-        "Найдорожчий візит": None,
-    }
+    summary = ReportSummary(
+        total_count=0,
+        selected_count=0,
+        threshold=500.0,
+        species_counts=(),
+        owners=frozenset(),
+        metrics=(("Середня вартість", 0.0), ("Найдорожчий візит", None)),
+        total_final_cost=0.0,
+    )
 
     report = format_report(summary)
 

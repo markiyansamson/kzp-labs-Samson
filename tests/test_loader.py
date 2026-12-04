@@ -4,8 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from kzp_lab06.errors import DataError
-from kzp_lab06.loader import load_records
+from kzp_lab07.errors import DataError
+from kzp_lab07.loader import load_records
+from kzp_lab07.models import RoutineVisit, UrgentVisit
 
 
 def write_csv(tmp_path: Path, content: str) -> Path:
@@ -26,14 +27,7 @@ def test_loads_valid_record(tmp_path: Path) -> None:
     records = load_records(path)
 
     assert records == [
-        {
-            "animal": "Мурка",
-            "species": "кіт",
-            "owner": "Іван Петренко",
-            "date": date(2026, 10, 1),
-            "diagnosis": "огляд",
-            "cost": 350.0,
-        }
+        RoutineVisit("Мурка", "кіт", "Іван Петренко", date(2026, 10, 1), "огляд", 350.0)
     ]
 
 
@@ -57,7 +51,7 @@ def test_comma_inside_quoted_field(tmp_path: Path) -> None:
 
     records = load_records(path)
 
-    assert records[0]["diagnosis"] == "аналізи, повторний контроль"
+    assert records[0].diagnosis == "аналізи, повторний контроль"
 
 
 def test_invalid_cost_preserves_cause(tmp_path: Path) -> None:
@@ -145,3 +139,29 @@ def test_malformed_csv_is_rejected(tmp_path: Path) -> None:
         load_records(path)
 
     assert isinstance(exc_info.value.__cause__, csv.Error)
+
+
+@pytest.mark.parametrize("cost", ["nan", "inf", "-inf"])
+def test_nonfinite_cost_is_rejected(tmp_path: Path, cost: str) -> None:
+    """Нескінченні числа та NaN не допускаються моделлю."""
+    path = write_csv(
+        tmp_path,
+        "animal,species,owner,date,diagnosis,cost\n"
+        f"Мурка,кіт,Іван Петренко,2026-10-01,огляд,{cost}\n",
+    )
+    with pytest.raises(DataError, match="Рядок 2.*cost.*скінченним"):
+        load_records(path)
+
+
+def test_loader_selects_both_subtypes(tmp_path: Path) -> None:
+    """Factory визначає підтип тільки на межі завантаження."""
+    path = write_csv(
+        tmp_path,
+        "animal,species,owner,date,diagnosis,cost\n"
+        "Мурка,кіт,Іван Петренко,2026-10-01,огляд,350.0\n"
+        "Рекс,собака,Андрій Мельник,2026-10-05,ТРАВМА лапи,1200.0\n",
+    )
+    routine, urgent = load_records(path)
+    assert isinstance(routine, RoutineVisit)
+    assert isinstance(urgent, UrgentVisit)
+    assert urgent.final_cost() == pytest.approx(1440.0)
