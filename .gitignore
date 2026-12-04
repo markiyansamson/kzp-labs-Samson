@@ -1,15 +1,23 @@
-# Результати Maven-збірки
-target/
+
+# Віртуальні середовища Python
+.venv/
+.venv-wheel/
+
+# Результати збірки
+build/
+dist/
+*.egg-info/
+
+# Кеші Python
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
 
 # Налаштування IDE
 .idea/
-*.iml
 .vscode/
-
-# Скомпільовані Java-файли
-*.class
 
 # Службові файли ОС
 .DS_Store
 Thumbs.db
-out/

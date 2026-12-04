@@ -16,6 +16,20 @@ def _configure_stderr_utf8() -> None:
         pass
 
 
+def _ensure_distinct_paths(input_path: Path, output_path: Path) -> None:
+    """Забороняє запис звіту у файл вхідних даних."""
+    same_file = input_path.resolve() == output_path.resolve()
+
+    if not same_file:
+        try:
+            same_file = input_path.samefile(output_path)
+        except FileNotFoundError:
+            same_file = False
+
+    if same_file:
+        raise DataError("Вхідний CSV і вихідний звіт не можуть вказувати на один файл.")
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Створює parser аргументів командного рядка."""
     parser = argparse.ArgumentParser(description="LAB 06 — обробка CSV ветклініки засобами Python.")
@@ -40,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        _ensure_distinct_paths(args.input_csv, args.output_report)
+
         records = load_records(args.input_csv)
 
         summary = make_summary(
